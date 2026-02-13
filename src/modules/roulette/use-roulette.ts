@@ -25,8 +25,8 @@ export function useRoulette({ values, value, spinMs, totalMs }: UseRouletteProps
     dispatch?.({ type: AppActionType.RESOLVE_SUSPENSE });
   }, [dispatch, value]);
 
-  const intervalRef = useRef<NodeJS.Timeout>();
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const intervalRef = useRef<NodeJS.Timeout | undefined>(undefined);
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   useEffect(() => {
     if (intervalRef.current) {

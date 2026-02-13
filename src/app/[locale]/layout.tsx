@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { PropsWithChildren } from "react";
 
 import { IconLogo } from "@/icons/IconLogo";
 import { IconOnion } from "@/icons/IconOnion";
 import { getIntl } from "@/shared/i18n/get-intl";
+import type { Locale } from "@/shared/i18n/types";
 import { ParamsWithLocale } from "@/shared/types/params";
 
 import styles from "./layout.module.css";
@@ -10,25 +12,28 @@ import { LocaleSelect } from "./locale-select";
 import { messages, metaMessages } from "./messages";
 import { Providers } from "./providers";
 
-export async function generateMetadata({ params: { locale } }: ParamsWithLocale) {
-  const { formatMessage } = await getIntl(locale);
+export async function generateMetadata({ params }: ParamsWithLocale) {
+  const { locale } = await params;
+  const { formatMessage } = await getIntl(locale as Locale);
   return {
     title: formatMessage(metaMessages.title),
     description: formatMessage(metaMessages.description),
   };
 }
 
-export default async function Layout({ children, params: { locale } }: ParamsWithLocale<PropsWithChildren>) {
-  const { formatMessage } = await getIntl(locale);
+export default async function Layout({ children, params }: ParamsWithLocale<PropsWithChildren>) {
+  const { locale } = await params;
+  const localeTyped = locale as Locale;
+  const { formatMessage } = await getIntl(localeTyped);
   return (
-    <Providers locale={locale}>
+    <Providers locale={localeTyped}>
       <div className="flex flex-1 flex-col">
         <nav className="flex items-center justify-between p-4">
           <div className="flex items-center gap-2">
             <IconLogo className="w-8 h-8 text-red-600 -mt-1" />
             <h1 className="font-bold">{formatMessage(messages.title)}</h1>
           </div>
-          <LocaleSelect locale={locale} />
+          <LocaleSelect locale={localeTyped} />
         </nav>
         <div className="flex-1">
           <div
@@ -47,9 +52,9 @@ export default async function Layout({ children, params: { locale } }: ParamsWit
               // TODO: Fix this TS error
               // @ts-expect-error react-intl should accept elements
               link: (
-                <a className="underline" href="/" key="link">
+                <Link href="/" className="underline" key="link">
                   {formatMessage(messages.name)}
-                </a>
+                </Link>
               ),
             })}
           </span>
